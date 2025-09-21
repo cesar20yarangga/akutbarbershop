@@ -1,0 +1,662 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Barbershop — AKUT</title>
+  <meta name="description" content="Barbershop modern 3D, responsif, dengan navigasi samping dan koneksi WA/Email/IG/FB" />
+  <style>
+    :root{
+      --bg:#0b0b0d;
+      --card:#121216;
+      --muted:#9aa4b2;
+      --muted-2:#9fb3c4;
+      --accent-blue:#0ea5ff;
+      --accent-blue-rgba:14,165,255;
+      --accent-red:#ff4d4f;
+      --accent-orange:#ff8a00;
+      --glass: rgba(255,255,255,0.04);
+      --glass-2: rgba(255,255,255,0.02);
+      --radius:16px;
+      --smooth: cubic-bezier(.22,.9,.3,1);
+      --nav-size:48px;
+      --mobile-nav-size:56px;
+      --max-width:1200px;
+    }
+
+    /* Reset & base */
+    *,*::before,*::after{box-sizing:border-box}
+    html,body{height:100%;margin:0;background:linear-gradient(180deg,var(--bg),#050507);color:#e6eef6;font-family:Inter,ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial;scroll-behavior:smooth;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+    a{color:inherit;text-decoration:none}
+    img{display:block;max-width:100%;height:auto}
+    button{font-family:inherit}
+
+    .app{display:flex;min-height:100vh;align-items:stretch;justify-content:flex-start}
+
+    /* SIDEBAR / NAV */
+    .sidebar{
+      width:78px;
+      background:linear-gradient(180deg,var(--card),#0b0d10);
+      border-right:1px solid rgba(255,255,255,0.03);
+      backdrop-filter: blur(8px);
+      display:flex;flex-direction:column;align-items:center;padding:18px 8px;gap:14px;
+      position:fixed;left:20px;top:20px;border-radius:20px;
+      transition:all .35s var(--smooth);
+      z-index:60;
+    }
+    .brand{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(135deg,var(--accent-blue),#3b82f6);box-shadow:0 8px 30px rgba(14,165,255,0.06);font-weight:700;color:#021223}
+    .nav{display:flex;flex-direction:column;gap:10px;margin-top:6px}
+    .nav button{
+      width:var(--nav-size);height:var(--nav-size);
+      border-radius:12px;border:0;background:transparent;display:grid;place-items:center;cursor:pointer;
+      transition:transform .22s var(--smooth),background .22s var(--smooth),box-shadow .22s var(--smooth);
+      position:relative;color:var(--muted);
+    }
+    .nav button svg{width:20px;height:20px;display:block}
+    .nav button:active{transform:translateX(-4px) scale(.98)}
+    .nav button:hover{transform:translateX(-6px)}
+    .nav button:focus{outline:0; box-shadow:0 6px 18px rgba(var(--accent-blue-rgba),0.09)}
+    .nav button.active{
+      background:linear-gradient(90deg,rgba(14,165,255,0.11),rgba(255,77,79,0.05));
+      color:var(--accent-blue);
+      box-shadow:0 10px 30px rgba(var(--accent-blue-rgba),0.12);
+      transform:none;
+    }
+    .nav button .glow{
+      position:absolute;inset: -6px; border-radius:14px; pointer-events:none; opacity:0; transition:opacity .2s;
+      box-shadow:0 8px 28px rgba(var(--accent-blue-rgba),0.12);
+    }
+    .nav button:active .glow,
+    .nav button.active .glow,
+    .nav button:focus .glow {
+      opacity:1;
+    }
+
+    /* hide social icons in sidebar (user requested) */
+    .socials{display:none}
+
+    /* MAIN */
+    main{flex:1;margin-left:140px;padding:28px 6vw;transition:margin .3s var(--smooth);display:flex;justify-content:center}
+    .container{width:100%;max-width:var(--max-width)}
+
+    /* HEADER / HERO (jam, kalender, lokasi dipindah ke atas kanan hero) */
+    .topbar{
+      display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;
+    }
+    .top-left{
+      display:flex;align-items:center;gap:12px;
+    }
+    .top-right{
+      display:flex;align-items:center;gap:12px;
+    }
+    .info-pill{
+      display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:12px;background:var(--glass);border:1px solid rgba(255,255,255,0.03);
+      font-weight:600;color:var(--muted-2);font-size:14px;
+    }
+    #analogClock{background:#111;border-radius:50%;box-shadow:inset 0 2px 6px rgba(255,255,255,0.02);display:block}
+
+    .hero{display:grid;grid-template-columns:1fr 420px;gap:24px;align-items:start;margin-bottom:28px}
+    .hero-card{background:linear-gradient(180deg,rgba(255,255,255,0.02),transparent);padding:26px;border-radius:20px;border:1px solid rgba(255,255,255,0.03);box-shadow: 0 20px 60px rgba(2,6,23,.6);position:relative;overflow:hidden;transition:transform .3s var(--smooth)}
+    .hero-card:hover{transform:translateY(-4px)}
+    .hero h1{font-size:32px;letter-spacing:-0.02em;margin-bottom:8px}
+    .hero p{color:var(--muted);margin-bottom:18px}
+    .cta{display:flex;gap:12px;flex-wrap:wrap}
+    .btn{padding:12px 16px;border-radius:12px;border:0;cursor:pointer;font-weight:600}
+    .btn-primary{background:linear-gradient(90deg,var(--accent-blue),#3b82f6);color:#021223}
+    .btn-outline{background:transparent;border:1px solid rgba(255,255,255,0.06)}
+
+    .profile-3d{height:320px;border-radius:14px;display:flex;flex-direction:column;padding:18px;background:linear-gradient(135deg,#0b0d10,rgba(255,255,255,0.01));align-items:center;justify-content:center;transform:rotateY(-8deg);perspective:1000px}
+    .avatar{width:140px;height:140px;border-radius:20px;overflow:hidden;border:6px solid rgba(255,255,255,0.03);box-shadow:0 30px 60px rgba(0,0,0,0.6)}
+    .avatar img{width:100%;height:100%;object-fit:cover;display:block}
+    .meta{margin-top:12px;text-align:center}
+    .meta h3{font-size:18px}
+    .meta small{color:var(--muted)}
+
+    section{margin-bottom:34px}
+    .section-title{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+    .section-title h2{font-size:20px}
+
+    .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+    .price-card{background:linear-gradient(180deg,var(--card),#0c0f12);padding:18px;border-radius:12px;border:1px solid rgba(255,255,255,0.03);min-height:120px;display:flex;flex-direction:column;justify-content:space-between;transition:transform .25s var(--smooth)}
+    .price-card:hover{transform:translateY(-6px)}
+    .price-card h4{font-size:16px}
+    .price{font-size:20px;font-weight:800}
+    .price small{color:var(--muted);font-weight:600}
+
+    /* Slider / carousel: supports animation + swipe for mobile */
+    .slider-wrap{position:relative;overflow:hidden;border-radius:14px;border:1px solid rgba(255,255,255,0.03);background:linear-gradient(180deg,rgba(255,255,255,0.01),transparent)}
+    .slider{
+      display:flex;gap:14px;padding:18px;
+      /* enable horizontal scroll for touch devices with snap */
+      overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;
+      scrollbar-width:none; -ms-overflow-style:none;
+    }
+    .slider::-webkit-scrollbar{display:none}
+    .hairstyle{
+      scroll-snap-align:center;flex:0 0 220px;min-width:220px;background:linear-gradient(180deg,#0f1416,rgba(255,255,255,0.01));border-radius:12px;padding:12px;border:1px solid rgba(255,255,255,0.02);transition:transform .2s var(--smooth)
+    }
+    .hairstyle:hover{transform:translateY(-6px)}
+    .hairstyle img{width:100%;height:140px;object-fit:cover;border-radius:8px}
+
+    /* make sure gallery images fit nicely */
+    .gallery-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+    .gallery-grid img{width:100%;height:220px;object-fit:cover;border-radius:10px}
+
+    /* Contact / booking */
+    .contact-flex{display:flex;gap:16px;flex-wrap:wrap}
+    .contact-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;background:var(--glass)}
+
+    /* Footer area moved out (we keep small footer but topbar now contains clock/cal) */
+    footer{
+      padding:18px 12px; text-align:center; color:#fff; background:transparent; border-radius:12px; margin-top:18px;
+      box-shadow:0 8px 30px rgba(0,0,0,0.5);
+    }
+    .madeby{margin-top:8px;color:#9ef3ff;font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, "Roboto Mono", "Courier New", monospace; font-weight:600; font-size:13px; min-height:20px}
+
+    /* RESPONSIVE */
+    @media (max-width:1100px){
+      .hero{grid-template-columns:1fr 360px}
+    }
+    @media (max-width:900px){
+      /* bottom nav style sidebar */
+      .sidebar{
+        position:fixed;left:50%;transform:translateX(-50%);bottom:12px;top:auto;width:auto;flex-direction:row;padding:8px 12px;border-radius:14px;gap:10px;backdrop-filter: blur(8px);
+      }
+      .nav{flex-direction:row;gap:10px}
+      .nav button{width:var(--mobile-nav-size);height:var(--mobile-nav-size);border-radius:14px}
+      main{margin-left:0;padding:18px 5vw}
+      .hero{grid-template-columns:1fr; gap:16px}
+      .profile-3d{height:260px;order:2}
+      .brand{display:none}
+      footer{padding:18px 10px}
+      .topbar{flex-direction:column;align-items:flex-start;gap:10px}
+    }
+
+    /* Accessibility: reduce motion */
+    @media (prefers-reduced-motion: reduce){
+      .slider{animation:none !important}
+      *{transition:none !important}
+    }
+
+    /* small helper for strong emphasis on location text */
+    .loc-strong{color:var(--accent-orange);font-weight:700}
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- SIDEBAR (socials hidden per request) -->
+    <aside class="sidebar" aria-label="navigasi samping">
+      <div class="brand" title="AKUT Cuts">AKUT</div>
+
+      <nav class="nav" role="navigation" aria-label="Main navigation">
+        <button type="button" class="active" data-target="home" title="Home" aria-label="Home">
+          <span class="glow" aria-hidden="true"></span>
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 11.5L12 4l9 7.5V19a1 1 0 0 1-1 1h-5v-5H9v5H4a1 1 0 0 1-1-1v-7.5z" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+
+        <button type="button" data-target="services" title="Layanan" aria-label="Layanan">
+          <span class="glow" aria-hidden="true"></span>
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2v20" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M5 8h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        </button>
+
+        <button type="button" data-target="hairstyles" title="Model Rambut" aria-label="Model Rambut">
+          <span class="glow" aria-hidden="true"></span>
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2a5 5 0 0 1 5 5v2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 20c0-6 4-10 8-10s8 4 8 10" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+
+        <!-- fixed duplicate target -> now "prices" -->
+        <button type="button" data-target="prices" title="Harga" aria-label="Harga">
+          <span class="glow" aria-hidden="true"></span>
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 12h18" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        </button>
+
+        <button type="button" data-target="gallery" title="Galeri" aria-label="Galeri">
+          <span class="glow" aria-hidden="true"></span>
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="3" width="18" height="14" rx="2" stroke="currentColor" stroke-width="1.4"/><circle cx="7.5" cy="8.5" r="1.8" stroke="currentColor" stroke-width="1.4"/></svg>
+        </button>
+
+        <button type="button" data-target="contact" title="Kontak" aria-label="Kontak">
+          <span class="glow" aria-hidden="true"></span>
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </nav>
+    </aside>
+
+    <!-- MAIN -->
+    <main>
+      <div class="container">
+        <!-- TOPBAR: jam + kalender + lokasi (dipindah ke atas) -->
+        <div class="topbar" aria-hidden="false">
+          <div class="top-left">
+            <div class="info-pill" title="Lokasi">
+              📍 <span class="loc-strong">Abepura, Jayapura, Papua</span>
+            </div>
+            <div class="info-pill" title="Booking WhatsApp">
+              📱 <a href="https://wa.me/6285378110286" target="_blank" rel="noopener noreferrer" style="color:inherit">Booking WA</a>
+            </div>
+          </div>
+
+          <div class="top-right" aria-hidden="false" style="align-items:center">
+            <!-- canvas jam -->
+            <canvas id="analogClock" width="72" height="72" aria-label="Jam analog"></canvas>
+            <!-- kalender -->
+            <div id="calendar" style="font-size:14px;color:#9ef3ff;font-weight:600;"></div>
+          </div>
+        </div>
+
+        <!-- HERO -->
+        <header id="home" class="hero" aria-labelledby="hero-heading">
+          <div class="hero-card">
+            <h1 id="hero-heading">Akut Cuts — Barbershop Modern</h1>
+            <p>Rasakan pengalaman potong rambut profesional Ala BarberAkut.</p>
+            <div class="cta">
+              <button class="btn btn-primary" type="button" onclick="location.href='#contact'">Booking via WA</button>
+              <button class="btn btn-outline" type="button" onclick="window.open('mailto:fhallsmn@gmail.com')">Email</button>
+            </div>
+
+            <!-- small extras under hero -->
+            <div style="margin-top:18px;display:flex;gap:10px;flex-wrap:wrap">
+              <div class="info-pill" style="font-size:13px">🏷️ Harga mulai dari <strong style="margin-left:6px;color:var(--accent-orange)">Rp20.000</strong></div>
+              <div class="info-pill" style="font-size:13px">⏱️ Durasi ~20-40 menit</div>
+            </div>
+          </div>
+
+          <aside class="profile-3d" aria-label="Profil barber">
+            <div class="avatar">
+              <img src="Gemini_Generated_Image_21vmoe21vmoe21vm.png" alt="Profil barber Faldo Akut" />
+            </div>
+            <div class="meta">
+              <h3>FALDO AKUT</h3>
+              <small>Barber | Grooming Specialist</small>
+            </div>
+          </aside>
+        </header>
+
+        <!-- SERVICES / PRICES (id prices fixed) -->
+        <section id="prices" aria-labelledby="services-heading">
+          <div class="section-title"><h2 id="services-heading">Harga & Layanan</h2></div>
+          <div class="cards">
+            <div class="price-card">
+              <div>
+                <h4>Anak-anak</h4>
+                <p class="price">Rp30.000 <small>/ sesi</small></p>
+                <small class="muted">Potongan simple untuk anak umur 3-12 tahun</small>
+              </div>
+              <div style="display:flex;gap:8px;margin-top:10px">
+                <button class="btn btn-outline" type="button">Detail</button>
+                <a class="btn btn-primary" href="https://wa.me/6285378110286" target="_blank" rel="noopener noreferrer">Booking</a>
+              </div>
+            </div>
+
+            <div class="price-card">
+              <div>
+                <h4>Dewasa</h4>
+                <p class="price">Rp40.000 <small>/ sesi</small></p>
+                <small class="muted">Potongan rapi & styling</small>
+              </div>
+              <div style="display:flex;gap:8px;margin-top:10px">
+                <button class="btn btn-outline" type="button">Detail</button>
+                <a class="btn btn-primary" href="https://wa.me/6285378110286" target="_blank" rel="noopener noreferrer">Booking</a>
+              </div>
+            </div>
+
+            <div class="price-card">
+              <div>
+                <h4>Kumis / Jenggot</h4>
+                <p class="price">Rp20.000 <small>/ sesi</small></p>
+                <small class="muted">Perawatan jenggot & trim</small>
+              </div>
+              <div style="display:flex;gap:8px;margin-top:10px">
+                <button class="btn btn-outline" type="button">Detail</button>
+                <a class="btn btn-primary" href="https://wa.me/6285378110286" target="_blank" rel="noopener noreferrer">Booking</a>
+              </div>
+            </div>
+
+            <div class="price-card">
+              <div>
+                <h4>Package Premium</h4>
+                <p class="price">Rp60.000 <small>/ paket</small></p>
+                <small class="muted">Potong + Cukur Kumis + Styling</small>
+              </div>
+              <div style="display:flex;gap:8px;margin-top:10px">
+                <button class="btn btn-outline" type="button">Detail</button>
+                <a class="btn btn-primary" href="https://wa.me/6285378110286" target="_blank" rel="noopener noreferrer">Booking</a>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- HAIRSTYLES / SLIDER -->
+        <section id="hairstyles" aria-labelledby="hairstyles-heading">
+          <div class="section-title"><h2 id="hairstyles-heading">Model Rambut & Potongan</h2></div>
+          <div class="slider-wrap" aria-hidden="false">
+            <div class="slider" id="styleSlider" aria-live="polite">
+              <!-- slide items - duplikat set kedua untuk smooth loop feel (tetap swipe-friendly) -->
+              <div class="hairstyle">
+                <img src="crop-cut-pinterest-221x300.jpg" alt="Crop Cut">
+                <h4>Crop Cut</h4>
+                <small class="muted">Potongan modern & tajam</small>
+              </div>
+              <div class="hairstyle">
+                <img src="bald-fade-300x300.jpg" alt="Bald fade">
+                <h4>Bald Fade</h4>
+                <small class="muted">Clean fade dengan textur</small>
+              </div>
+              <div class="hairstyle">
+                <img src="Low Taper Fade_15_11zon.png" alt="Pompadour">
+                <h4>Pompadour</h4>
+                <small class="muted">Volume & groomed finish</small>
+              </div>
+              <div class="hairstyle">
+                <img src="amerika.webp" alt="Textured Crop">
+                <h4>Textured Crop</h4>
+                <small class="muted">Short & stylish</small>
+              </div>
+              <div class="hairstyle">
+                <img src="blowout_afro_taper_fade.webp" alt="Undercut Classic">
+                <h4>Undercut Classic</h4>
+                <small class="muted">Potongan modern & tajam</small>
+              </div>
+              <div class="hairstyle">
+                <img src="buzzcet.jpg" alt="Buzz Cut">
+                <h4>Buzz Cut</h4>
+                <small class="muted">Simple & bersih</small>
+              </div>
+
+              <!-- duplikat untuk memuluskan pengalaman scroll -->
+              <div class="hairstyle">
+                <img src="crop-cut-pinterest-221x300.jpg" alt="Crop Cut">
+                <h4>Crop Cut</h4>
+                <small class="muted">Potongan modern & tajam</small>
+              </div>
+              <div class="hairstyle">
+                <img src="bald-fade-300x300.jpg" alt="Bald fade">
+                <h4>Bald Fade</h4>
+                <small class="muted">Clean fade dengan textur</small>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- GALLERY -->
+        <section id="gallery" aria-labelledby="gallery-heading">
+          <div class="section-title"><h2 id="gallery-heading">Galeri Potongan</h2></div>
+          <div class="gallery-grid">
+            <div class="price-card"><img src="https://images.unsplash.com/photo-1542219550-0c8f591d2a2b?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3" alt="Galeri potongan 1"></div>
+            <div class="price-card"><img src="Gemini_Generated_Image_21vmoe21vmoe21vm.png" alt="Galeri potongan 2"></div>
+            <div class="price-card"><img src="peralatan-barber_10376-35.avif" alt="Galeri potongan 3"></div>
+          </div>
+        </section>
+
+        <!-- CONTACT -->
+        <section id="contact" aria-labelledby="contact-heading">
+          <div class="section-title"><h2 id="contact-heading">Kontak & Booking</h2></div>
+          <div class="contact-flex">
+            <div class="price-card" style="min-width:260px;flex:0 0 320px">
+              <h4>Hubungi Kami</h4>
+              <div style="margin-top:8px">
+                <div class="contact-item" style="margin-bottom:10px">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M21 12a9 9 0 1 0-2.6 6.1L22 22l-3.9-1.6A8.9 8.9 0 0 0 21 12z" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  <div>
+                    <div style="font-weight:700">WhatsApp</div>
+                    <small class="muted">+62 853-7811-0286</small>
+                  </div>
+                </div>
+
+                <div style="margin-top:4px" class="contact-item">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 8l9 6 9-6" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M21 19H3V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v14z" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  <div>
+                    <div style="font-weight:700">Email</div>
+                    <small class="muted">fhallsmn@gmail.com</small>
+                  </div>
+                </div>
+              </div>
+
+              <div style="margin-top:14px;display:flex;gap:8px">
+                <a class="btn btn-primary" href="https://wa.me/6285378110286" target="_blank" rel="noopener noreferrer">Chat WA</a>
+                <a class="btn btn-outline" href="https://instagram.com/youraccount" target="_blank" rel="noopener noreferrer">IG</a>
+                <a class="btn btn-outline" href="https://facebook.com/yourpage" target="_blank" rel="noopener noreferrer">FB</a>
+              </div>
+            </div>
+
+            <div class="price-card" style="flex:1;min-width:320px;">
+              <h4>Booking Cepat</h4>
+              <p class="muted">Tinggalkan nomor WA, kami akan konfirmasi jadwal potong.</p>
+              <form id="bookingForm" onsubmit="event.preventDefault();quickBooking();" style="margin-top:12px;display:flex;flex-direction:column;gap:8px">
+                <label for="name" style="display:none">Nama</label>
+                <input id="name" name="name" placeholder="Nama" style="padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:inherit" required>
+                <label for="phone" style="display:none">No. WA</label>
+                <input id="phone" name="phone" placeholder="No. WA (contoh: 62812...)" style="padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:inherit" required>
+                <label for="service" style="display:none">Layanan</label>
+                <select id="service" name="service" style="padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:inherit">
+                  <option value="Potong Dewasa">Potong Dewasa</option>
+                  <option value="Potong Anak">Potong Anak</option>
+                  <option value="Cukur Jenggot">Cukur Jenggot</option>
+                  <option value="Package Premium">Package Premium</option>
+                </select>
+                <button class="btn btn-primary" type="submit">Kirim WA</button>
+              </form>
+            </div>
+          </div>
+        </section>
+
+        <!-- FOOTER -->
+        <footer role="contentinfo">
+          <small>© <span id="year"></span> AKUT Cuts — All rights reserved</small>
+          <div class="madeby" aria-hidden="false"><span id="typed"></span></div>
+        </footer>
+      </div>
+    </main>
+  </div>
+
+  <!-- JS -->
+  <script>
+    // --- Utilities: safe DOM access
+    function q(sel){ return document.querySelector(sel); }
+    function qAll(sel){ return Array.from(document.querySelectorAll(sel)); }
+
+    // --- Year
+    const yearEl = q('#year');
+    if(yearEl) yearEl.textContent = new Date().getFullYear();
+
+    // --- Sidebar nav interaction (robust)
+    qAll('.nav button').forEach(btn=>{
+      btn.addEventListener('click', (e)=>{
+        qAll('.nav button').forEach(b=>b.classList.remove('active'));
+        btn.classList.add('active');
+        const targetId = btn.dataset.target;
+        if(targetId){
+          const t = document.getElementById(targetId);
+          if(t) t.scrollIntoView({behavior:'smooth', block:'center'});
+        }
+      });
+    });
+
+    // --- Quick booking -> open WA with prefilled message
+    function quickBooking(){
+      const name = (q('#name') && q('#name').value) || 'Nama';
+      const phoneRaw = (q('#phone') && q('#phone').value) || '';
+      const phone = phoneRaw.replace(/\D/g,'');
+      const service = (q('#service') && q('#service').value) || 'Potong';
+      if(!phone.match(/^628\d{7,}$/)){
+        alert('Masukkan nomor WA yang valid (contoh: 62812...)');
+        return;
+      }
+      const text = `Halo, saya ${name}. Saya ingin booking: ${service}. Mohon konfirmasi jadwal.`;
+      const url = `https://wa.me/${phone}?text=${encodeURIComponent(text)}`;
+      window.open(url, '_blank');
+    }
+    window.quickBooking = quickBooking;
+
+    // --- Slider pause on hover & improved mobile swipe behavior
+    const slider = q('#styleSlider');
+    if(slider){
+      slider.addEventListener('mouseenter', ()=> slider.dataset.hover = '1');
+      slider.addEventListener('mouseleave', ()=> slider.dataset.hover = '0');
+
+      // Optional: auto-scroll slow on desktop if not reduced-motion and not hovered
+      if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+        let auto;
+        function startAuto(){
+          auto = setInterval(()=>{
+            if(slider.dataset.hover === '1') return;
+            // gentle auto-scroll
+            slider.scrollBy({left: 220, behavior: 'smooth'});
+            // if near end, scroll back to start (because we duplicated slides)
+            if(slider.scrollWidth - slider.clientWidth - slider.scrollLeft < 240){
+              slider.scrollTo({left: 0, behavior: 'smooth'});
+            }
+          }, 3000);
+        }
+        startAuto();
+        slider.addEventListener('mouseenter', ()=> clearInterval(auto));
+        slider.addEventListener('mouseleave', ()=> { clearInterval(auto); startAuto(); });
+      }
+    }
+
+    // --- Analog clock (canvas) - smaller size (72x72)
+    (function(){
+      const canvas = q('#analogClock');
+      if(!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const radius = canvas.height/2;
+      ctx.translate(radius, radius);
+
+      function drawFace(){
+        ctx.beginPath();
+        ctx.arc(0,0, radius*0.92, 0, 2*Math.PI);
+        ctx.fillStyle = '#0f1112';
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = 'rgba(158,243,255,0.12)';
+        ctx.stroke();
+      }
+      function drawNumbers(){
+        ctx.font = (radius*0.22) + "px monospace";
+        ctx.textBaseline = "middle";
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#cfefff";
+        const nums = ['12','1','2','3','4','5','6','7','8','9','10','11'];
+        for(let i=0;i<12;i++){
+          const ang = i * Math.PI / 6 - Math.PI/2;
+          const num = nums[i];
+          const x = Math.cos(ang) * (radius*0.6);
+          const y = Math.sin(ang) * (radius*0.6);
+          ctx.fillText(num, x, y);
+        }
+      }
+      function drawHand(pos, length, width, color='#fff'){
+        ctx.beginPath();
+        ctx.lineWidth = width;
+        ctx.lineCap = 'round';
+        ctx.strokeStyle = color;
+        ctx.moveTo(0,0);
+        ctx.rotate(pos);
+        ctx.lineTo(0, -length);
+        ctx.stroke();
+        ctx.rotate(-pos);
+      }
+      function drawTime(){
+        const now = new Date();
+        let hour = now.getHours() % 12;
+        let minute = now.getMinutes();
+        let second = now.getSeconds();
+
+        // hour
+        let hourPos = (hour * Math.PI / 6) + (minute * Math.PI / (6*60)) + (second * Math.PI / (360*60));
+        drawHand(hourPos, radius*0.45, 4, '#9ef3ff');
+
+        // minute
+        let minutePos = (minute * Math.PI / 30) + (second * Math.PI / (30*60));
+        drawHand(minutePos, radius*0.66, 2.5, '#bfeeff');
+
+        // second
+        let secondPos = (second * Math.PI / 30);
+        drawHand(secondPos, radius*0.78, 1.2, '#ff6b6b');
+      }
+
+      function renderClock(){
+        ctx.clearRect(-radius, -radius, canvas.width, canvas.height);
+        drawFace();
+        drawNumbers();
+        drawTime();
+      }
+      renderClock();
+      setInterval(renderClock, 1000);
+    })();
+
+    // --- Calendar (full weekday + date) - english
+    (function(){
+      const cal = q('#calendar');
+      if(!cal) return;
+      function updateCal(){
+        const now = new Date();
+        const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+        cal.textContent = '📅 ' + now.toLocaleDateString('en-US', options);
+      }
+      updateCal();
+      // update each minute to keep time context
+      setInterval(updateCal, 1000 * 60);
+    })();
+
+    // --- Typing effect "Made by Cealina (Programmer)" (looping)
+    (function(){
+      const typedEl = q('#typed');
+      if(!typedEl) return;
+      const text = "👩‍💻 Made by Cealina (Programmer)";
+      let i = 0, forward = true;
+      function typeLoop(){
+        if(forward){
+          if(i <= text.length){
+            typedEl.textContent = text.slice(0,i);
+            i++;
+            setTimeout(typeLoop, 80);
+          } else {
+            forward = false;
+            setTimeout(typeLoop, 2000);
+          }
+        } else {
+          if(i >= 0){
+            typedEl.textContent = text.slice(0,i);
+            i--;
+            setTimeout(typeLoop, 30);
+          } else {
+            forward = true;
+            setTimeout(typeLoop, 600);
+          }
+        }
+      }
+      typeLoop();
+    })();
+
+    // --- small accessibility helpers: ensure focusable nav buttons via keyboard
+    qAll('.nav button').forEach(b => b.setAttribute('tabindex','0'));
+
+    // --- Progressive enhancement: pause CSS animations if reduced motion
+    if(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+      qAll('*').forEach(el => el.style.transition = 'none');
+    }
+
+    // --- small improvement: ensure anchor links to sections will set active nav
+    function setActiveNavOnScroll(){
+      const sections = ['home','services','hairstyles','prices','gallery','contact'];
+      const fromTop = window.scrollY + (window.innerHeight/3);
+      let current = 'home';
+      sections.forEach(id=>{
+        const el = document.getElementById(id);
+        if(el){
+          if(el.offsetTop <= fromTop){
+            current = id;
+          }
+        }
+      });
+      qAll('.nav button').forEach(b=>{
+        b.classList.toggle('active', b.dataset.target === current);
+      });
+    }
+    window.addEventListener('scroll', setActiveNavOnScroll);
+    window.addEventListener('load', setActiveNavOnScroll);
+
+  </script>
+</body>
+</html>
